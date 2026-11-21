@@ -1,5 +1,11 @@
+mod iroh_routes;
 
-use crux_core::{App, command::CommandOutput};
+use crux_core::{
+    App, Core,
+    bridge::BincodeFfiFormat,
+    command::CommandOutput,
+    middleware::{HandleEffectLayer, Layer},
+};
 use futures::StreamExt;
 use iced::{
     Alignment, Element, Length, Task,
@@ -11,7 +17,6 @@ use shared::crdt;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
 use tracing_subscriber::{EnvFilter, fmt};
-
 
 pub fn main() -> iced::Result {
     init_logs();
@@ -42,7 +47,6 @@ pub struct DesktopApp {
     model: shared::Model,
     view: ViewModel,
     input_text: String,
-
 }
 
 impl DesktopApp {
@@ -54,8 +58,7 @@ impl DesktopApp {
             match output {
                 CommandOutput::Effect(shared::Effect::Render(_)) => Some(Message::Render),
                 CommandOutput::Event(event) => Some(Message::ProcessEvent(event)),
-                CommandOutput::Effect(shared::Effect::Iroh(_)) => None,
-                CommandOutput::Effect(shared::Effect::IrohBroadcast(_)) => None,
+                CommandOutput::Effect(_) => None,
             }
         }));
         let view = app.view(&model);
@@ -156,6 +159,7 @@ impl DesktopApp {
             }
             Message::Render => {
                 self.view = self.app.view(&self.model);
+                let mut v: Vec<u8> = Vec::new();
                 Task::none()
             }
             Message::Copy => iced::clipboard::write(self.view.p2p.ticket.clone()),

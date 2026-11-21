@@ -1,5 +1,7 @@
 [workspace]
 resolver = "3"
+# TODO: put every crate into the common 'crates' folder
+# 'crates/desktop', 'crates/p2p', 'crates/shared'
 members = ["desktop", "p2p", "shared"]
 default-members = ["desktop"]
 
