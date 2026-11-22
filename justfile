@@ -54,11 +54,11 @@ run-desktop:
 
 # Git commit with message
 # commit message="message":
-    # cd ~/code/rust/work-less
-    # git add .
-    # git commit -m "{{message}}"
-    # git push
-    # jj commit -m "{{message}}"
+# cd ~/code/rust/work-less
+# git add .
+# git commit -m "{{message}}"
+# git push
+# jj commit -m "{{message}}"
     
 # Share file names and file content for agents
 share path:
