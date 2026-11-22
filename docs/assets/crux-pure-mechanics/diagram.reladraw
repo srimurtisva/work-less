@@ -1,0 +1,13 @@
+default edge  line: (path: curved, corners: rounded)
+diagram  theme: catppuccin-mocha
+
+node  c         ""                    shape: none
+node  c.event   "Event" (size: 0.9)   width: c.effect
+node  c.effect  "Effect" (size: 0.9)  below c.event
+node  shell     "Shell" (size: 1.5)   left of c        height: 14
+node  core      "Core" (size: 1.5)    right of c       height: shell  width: shell
+
+edge  shell -> c.event   from: right, even with c.event
+edge  c.event -> core    straight right
+edge  core -> c.effect   from: left, even with c.effect
+edge  c.effect -> shell  straight left

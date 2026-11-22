@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 840 460"
+   width="100%"
+   height="100%"
+   version="1.1"
+   id="svg23"
+   sodipodi:docname="01-crux-pure-mechanics.svg"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview23"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="0.85357143"
+     inkscape:cx="420"
+     inkscape:cy="229.62343"
+     inkscape:window-width="1332"
+     inkscape:window-height="768"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg23" />
+  <defs
+     id="defs6">
+    <!-- Фоновый градиент -->
+    <linearGradient
+       id="bgGrad"
+       x1="0%"
+       y1="0%"
+       x2="100%"
+       y2="100%">
+      <stop
+         offset="0%"
+         stop-color="#090D16"
+         id="stop1" />
+      <stop
+         offset="100%"
+         stop-color="#0F172A"
+         id="stop2" />
+    </linearGradient>
+    <!-- Градиент блоков Shell и Core -->
+    <linearGradient
+       id="cardGrad"
+       x1="0%"
+       y1="0%"
+       x2="0%"
+       y2="100%">
+      <stop
+         offset="0%"
+         stop-color="#141E33"
+         id="stop3" />
+      <stop
+         offset="100%"
+         stop-color="#0E1626"
+         id="stop4" />
+    </linearGradient>
+    <!-- Свечения -->
+    <filter
+       id="glowCyan"
+       x="-0.0946875"
+       y="-0.189375"
+       width="1.189375"
+       height="1.37875">
+      <feGaussianBlur
+         stdDeviation="6"
+         result="blur"
+         id="feGaussianBlur4" />
+      <feComposite
+         in="SourceGraphic"
+         in2="blur"
+         operator="over"
+         id="feComposite4" />
+    </filter>
+    <filter
+       id="glowAmber"
+       x="-0.0946875"
+       y="-0.189375"
+       width="1.189375"
+       height="1.37875">
+      <feGaussianBlur
+         stdDeviation="6"
+         result="blur"
+         id="feGaussianBlur5" />
+      <feComposite
+         in="SourceGraphic"
+         in2="blur"
+         operator="over"
+         id="feComposite5" />
+    </filter>
+    <!-- Маркеры стрелок -->
+    <marker
+       id="arrowCyan"
+       viewBox="0 0 10 10"
+       refX="6"
+       refY="5"
+       markerWidth="6"
+       markerHeight="6"
+       orient="auto-start-reverse">
+      <path
+         d="M 0 1.5 L 9 5 L 0 8.5 z"
+         fill="#38BDF8"
+         id="path5" />
+    </marker>
+    <marker
+       id="arrowAmber"
+       viewBox="0 0 10 10"
+       refX="6"
+       refY="5"
+       markerWidth="6"
+       markerHeight="6"
+       orient="auto-start-reverse">
+      <path
+         d="M 0 1.5 L 9 5 L 0 8.5 z"
+         fill="#F59E0B"
+         id="path6" />
+    </marker>
+  </defs>
+  <!-- Фон полотна -->
+  <rect
+     width="840"
+     height="460"
+     rx="16"
+     fill="url(#bgGrad)"
+     id="rect6" />
+  <!-- Тонкая фоновая сетка -->
+  <g
+     opacity="0.03"
+     stroke="#FFFFFF"
+     stroke-width="1"
+     id="g11">
+    <line
+       x1="0"
+       y1="115"
+       x2="840"
+       y2="115"
+       id="line6" />
+    <line
+       x1="0"
+       y1="230"
+       x2="840"
+       y2="230"
+       id="line7" />
+    <line
+       x1="0"
+       y1="345"
+       x2="840"
+       y2="345"
+       id="line8" />
+    <line
+       x1="210"
+       y1="0"
+       x2="210"
+       y2="460"
+       id="line9" />
+    <line
+       x1="420"
+       y1="0"
+       x2="420"
+       y2="460"
+       id="line10" />
+    <line
+       x1="630"
+       y1="0"
+       x2="630"
+       y2="460"
+       id="line11" />
+  </g>
+  <!-- ==================== СТРЕЛКИ ПОТОКОВ ==================== -->
+  <!-- Верхняя линия: Shell -> Event -> Core -->
+  <path
+     d="M 230 145 L 340 145"
+     stroke="#38BDF8"
+     stroke-width="2.5"
+     stroke-linecap="round"
+     marker-end="url(#arrowCyan)"
+     id="path11" />
+  <path
+     d="M 500 145 L 610 145"
+     stroke="#38BDF8"
+     stroke-width="2.5"
+     stroke-linecap="round"
+     marker-end="url(#arrowCyan)"
+     id="path12" />
+  <!-- Нижняя линия: Core -> Effect -> Shell -->
+  <path
+     d="M 610 315 L 500 315"
+     stroke="#F59E0B"
+     stroke-width="2.5"
+     stroke-linecap="round"
+     marker-end="url(#arrowAmber)"
+     id="path13" />
+  <path
+     d="M 340 315 L 230 315"
+     stroke="#F59E0B"
+     stroke-width="2.5"
+     stroke-linecap="round"
+     marker-end="url(#arrowAmber)"
+     id="path14" />
+  <!-- ==================== ЛЕВЫЙ БЛОК: SHELL ==================== -->
+  <g
+     transform="translate(80, 75)"
+     id="g15">
+    <rect
+       width="150"
+       height="310"
+       rx="20"
+       fill="url(#cardGrad)"
+       stroke="#1E293B"
+       stroke-width="2"
+       id="rect14" />
+    <text
+       x="75"
+       y="162"
+       font-family="JetBrains Mono, monospace"
+       font-size="24"
+       font-weight="600"
+       fill="#E2E8F0"
+       text-anchor="middle"
+       letter-spacing="0.5"
+       id="text14">Shell</text>
+  </g>
+  <!-- ==================== ПРАВЫЙ БЛОК: CORE ==================== -->
+  <g
+     transform="translate(610, 75)"
+     id="g17">
+    <rect
+       width="150"
+       height="310"
+       rx="20"
+       fill="url(#cardGrad)"
+       stroke="#1E293B"
+       stroke-width="2"
+       id="rect15" />
+    <text
+       x="75"
+       y="162"
+       font-family="JetBrains Mono, monospace"
+       font-size="24"
+       font-weight="600"
+       fill="#E2E8F0"
+       text-anchor="middle"
+       letter-spacing="0.5"
+       id="text16">Core</text>
+  </g>
+  <!-- ==================== ЦЕНТР ВЕРХ: EVENT ==================== -->
+  <g
+     transform="translate(340, 105)"
+     id="g20">
+    <!-- Свечение и карточка -->
+    <rect
+       width="160"
+       height="80"
+       rx="14"
+       fill="#0C1424"
+       stroke="#38BDF8"
+       stroke-width="1.5"
+       filter="url(#glowCyan)"
+       id="rect17" />
+    <rect
+       width="160"
+       height="80"
+       rx="14"
+       fill="#0C1424"
+       id="rect18" />
+    <!-- Бейдж -->
+    <!-- Текст -->
+    <text
+       x="80"
+       y="46.12001"
+       font-family="'JetBrains Mono', monospace"
+       font-size="17px"
+       font-weight="700"
+       fill="#ffffff"
+       text-anchor="middle"
+       id="text20">Event</text>
+  </g>
+  <!-- ==================== ЦЕНТР НИЗ: EFFECT ==================== -->
+  <g
+     transform="translate(340, 275)"
+     id="g23">
+    <!-- Свечение и карточка -->
+    <rect
+       width="160"
+       height="80"
+       rx="14"
+       fill="#1A1308"
+       stroke="#F59E0B"
+       stroke-width="1.5"
+       filter="url(#glowAmber)"
+       id="rect20" />
+    <rect
+       width="160"
+       height="80"
+       rx="14"
+       fill="#1A1308"
+       id="rect21" />
+    <!-- Бейдж -->
+    <!-- Текст -->
+    <text
+       x="80"
+       y="46.12001"
+       font-family="'JetBrains Mono', monospace"
+       font-size="17px"
+       font-weight="700"
+       fill="#ffffff"
+       text-anchor="middle"
+       id="text23">Effect</text>
+  </g>
+</svg>
