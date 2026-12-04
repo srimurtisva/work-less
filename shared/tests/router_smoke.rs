@@ -1,6 +1,6 @@
 // shared/tests/router_smoke.rs
-use shared::{CoreFfi, Event};
 use p2p::Event as P2pEvent;
+use shared::{CoreFfi, Event};
 use std::sync::Arc;
 
 #[tokio::test]
@@ -12,11 +12,11 @@ async fn connect_event_reaches_worker() {
 
     pub struct MyShell;
 
-impl shared::ffi::CruxShell for MyShell {
-    fn process_effects(&self, bytes: Vec<u8>) {
-        println!("Received {} bytes", bytes.len());
+    impl shared::ffi::CruxShell for MyShell {
+        fn process_effects(&self, bytes: Vec<u8>) {
+            println!("Received {} bytes", bytes.len());
+        }
     }
-}
 
     let core_ffi = CoreFfi::new(Arc::new(MyShell));
 

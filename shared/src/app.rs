@@ -31,7 +31,7 @@ pub struct ViewModel {
 }
 
 use crux_core::macros::effect;
-use crux_core::render::RenderOperation;
+use crux_core::render::{RenderOperation, render};
 #[effect(facet_typegen)]
 #[derive(Debug)]
 pub enum Effect {
@@ -62,7 +62,7 @@ impl crux_core::App for App {
                     .map_event(Event::P2p)
                     .map_effect(Effect::from);
 
-                Command::all(vec![crdt_cmd, p2p_cmd])
+                Command::all(vec![crdt_cmd, p2p_cmd,render()])
             }
 
             Event::P2p(p2p::Event::DataReceived(data)) => {
@@ -78,7 +78,7 @@ impl crux_core::App for App {
                     .map_event(Event::Crdt)
                     .map_effect(Effect::from);
 
-                Command::all(vec![p2p_cmd, crdt_cmd])
+                Command::all(vec![p2p_cmd, crdt_cmd,render()])
             }
 
             Event::P2p(p2p::Event::PeerJoined(peer)) => {
@@ -95,7 +95,7 @@ impl crux_core::App for App {
                     .map_event(Event::P2p)
                     .map_effect(Effect::from);
 
-                Command::all(vec![p2p_cmd, broadcast_cmd])
+                Command::all(vec![p2p_cmd, broadcast_cmd,render()])
             }
 
             Event::P2p(event) => self

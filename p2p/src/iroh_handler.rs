@@ -1,11 +1,18 @@
-use crux_core::{Request, effects::ResolveSink};
-use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
+use std::rc::Weak;
 
-use crate::iroh_capability::{IrohOperation, IrohOperationDone};
+use crux_core::{
+    Request, effects::{EffectRouter, ParkedEffectId, ResolveSink},
+};
+use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
+use crate::{
+    
+    iroh_capability::{IrohOperation, IrohOperationDone},
+};
 
 pub struct SyncShell {
     // core: Arc<Core
     cmd_tx: UnboundedSender<Request<IrohOperation>>,
+    // router: Weak<EffectRouter<App, Self>>,
 }
 
 impl SyncShell {
@@ -37,7 +44,7 @@ impl SyncShell {
             }
         });
 
-        Self { cmd_tx }
+        Self { cmd_tx ,/* router */}
     }
 
     fn send(&self, cmd: Request<IrohOperation>) {
@@ -51,7 +58,7 @@ impl SyncShell {
     }
 }
 
-impl ResolveSink<IrohOperation> for SyncShell {
+/* impl ResolveSink<IrohOperation> for SyncShell {
     fn resolve_request(
         &self,
         request: &mut Request<IrohOperation>,
@@ -59,4 +66,8 @@ impl ResolveSink<IrohOperation> for SyncShell {
     ) -> Result<(), crux_core::ResolveError> {
         request.resolve(output)
     }
-}
+} */
+
+// pub trait SyncResolver: Send + Sync {
+//     fn resolve(&self, id: ParkedEffectId, output: SyncOutput);
+// }

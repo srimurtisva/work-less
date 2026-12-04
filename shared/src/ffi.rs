@@ -7,7 +7,7 @@ use crux_core::{Core, bridge::EffectId, macros::effect, render::RenderOperation}
 use p2p::iroh_capability::IrohOperation;
 use p2p::iroh_handler::SyncShell;
 use std::sync::{Arc, Weak};
-
+// use crate::
 use crate::App;
 
 #[effect(facet_typegen)]
@@ -52,7 +52,7 @@ impl Routes<App> for EffectRoutes {
 /// The main interface used by the shell
 // #[boltffi::export]
 pub struct CoreFfi {
-    router: Arc<EffectRouter<App, EffectRoutes>>,
+    pub router: Arc<EffectRouter<App, EffectRoutes>>,
 }
 
 
@@ -64,13 +64,6 @@ impl CoreFfi {
             let shell = shell.clone();
 
             move |effect| match effect {
-                // crate::Effect::Render(_) => {
-                //     if let Ok(bytes) = routes.serialized.serialize(effect) {
-                //         tracing::info!("Render effect serialized: {} bytes", bytes.len());
-                //     } else {
-                //         tracing::error!("Error serializing Render effect");
-                //     };
-                // }
                 crate::Effect::Iroh(request) => {
                     routes.sync_shell.process_request(request);
                 }
