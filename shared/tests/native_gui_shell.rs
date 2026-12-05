@@ -6,77 +6,131 @@
 
 use crux_core::Core;
 use crux_core::effects::{EffectRouter, Routes};
-use p2p::iroh_handler::SyncShell;
-use shared::{App, Effect, Event};
+use p2p::iroh_capability::NetworkResolution;
+use p2p::iroh_capability::NetworkResolver;
+use p2p::iroh_handler::NetworkShell;
+use shared::{Effect, Event, ViewModel, WorkLessCore};
+use std::sync::{Arc, Weak};
+use std::time::Duration;
 use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
 use tokio::time::timeout;
 use tokio_stream::StreamExt;
-use std::sync::{Arc, Weak};
-use std::time::Duration;
 use tokio_stream::wrappers::UnboundedReceiverStream;
-
 
 #[derive(Clone)]
 pub struct EffectRoutes {
-    pub sync_shell: Arc<SyncShell>,
+    pub network_shell: Arc<NetworkShell>,
 }
 
-impl Routes<App> for EffectRoutes {
-    fn new(_router: Weak<EffectRouter<App, Self>>) -> Self {
+impl Routes<WorkLessCore> for EffectRoutes {
+    fn new(router: Weak<EffectRouter<WorkLessCore, Self>>) -> Self {
+        let resolver: Arc<dyn NetworkResolver> = Arc::new(RouterResolver::new(router.clone()));
         Self {
-            sync_shell: Arc::new(SyncShell::new()),
+            network_shell: Arc::new(NetworkShell::new(resolver)),
         }
     }
 }
 
+pub struct RouterResolver {
+    router: Weak<EffectRouter<WorkLessCore, EffectRoutes>>,
+}
+
+impl RouterResolver {
+    fn new(router: Weak<EffectRouter<WorkLessCore, EffectRoutes>>) -> Self {
+        Self { router }
+    }
+}
+use crux_core::effects::ResolveSink;
+impl NetworkResolver for RouterResolver {
+    fn resolve(&self, resolution: NetworkResolution) {
+        let Some(router) = self.router.upgrade() else {
+            tracing::error!("EffectRouter was dropped.");
+            return;
+        };
+        match resolution {
+            NetworkResolution::Start {
+                mut request,
+                output,
+            } => {
+                if let Err(error) = router.resolve_request(&mut request, output) {
+                    tracing::error!("Failed to resolve Start request: {error}");
+                };
+            }
+            NetworkResolution::Connect {
+                mut request,
+                output,
+            } => {
+                if let Err(error) = router.resolve_request(&mut request, output) {
+                    tracing::error!("Failed to resolve Connect request: {error}");
+                };
+            }
+            NetworkResolution::Broadcast {
+                mut request,
+                output,
+            } => {
+                if let Err(error) = router.resolve_request(&mut request, output) {
+                    tracing::error!("Failed to resolve Broadcast request: {error}");
+                };
+            }
+        }
+    }
+}
+
+#[derive(Debug)]
 enum Message {
     Start,
-    Render,
 }
 
 /// The data model of an iced app
-struct Gui_model {
+struct GuiModel {
     /// Gui model owns the core of the crux app
     /// Here we have to choose the proper level of the core. We do not need the binary surface. We need the surface that is compatible with rust types.
-    pub router: Arc<EffectRouter<App, EffectRoutes>>,
-    render_rx: UnboundedReceiver<()>,
+    pub router: Arc<EffectRouter<WorkLessCore, EffectRoutes>>,
+    render_rx: Option<UnboundedReceiver<()>>,
 }
 
 /// We combine iced methods in the model impl for convinience
-impl Gui_model {
+impl GuiModel {
     /// Initialization of the gui model
     pub fn boot() -> Self {
         let (render_tx, render_rx) = unbounded_channel();
 
-        let router = EffectRouter::new(Core::<App>::new(), |routes: EffectRoutes| {
-            move |effect| match effect {
-                crate::Effect::Iroh(request) => {
-                    routes.sync_shell.process_request(request);
-                }
-                crate::Effect::Render(mut request) => {
-                    render_tx.send(()).ok();
-                    request.resolve(()).ok();
+        let router = EffectRouter::new(Core::<WorkLessCore>::new(), |routes: EffectRoutes| {
+            move |effect| {
+                tracing::trace!("Effect: {:?}", effect);
+                match effect {
+                    crate::Effect::NetworkStart(request) => {
+                        let request = p2p::iroh_capability::NetworkRequest::Start(request);
+                        routes.network_shell.process_request(request);
+                    }
+                    crate::Effect::Render(mut request) => {
+                        render_tx.send(()).ok();
+                        request.resolve(()).ok();
+                    }
                 }
             }
         });
 
-        Self { router , render_rx}
+        let render_rx = Some(render_rx);
+        Self { router, render_rx }
     }
 
     /// Check what gui can see from the core
-    pub fn view(&self) {
+    pub fn view(&self) -> ViewModel {
         let view_model = self.router.view();
         println!(" ++++++ View is running ++++++");
-        println!("Status is {}", view_model.p2p.status_text);
+        println!("Network started: {}", view_model.network_started);
+
+        view_model
     }
 
     pub fn update(&mut self, message: Message) {
         match message {
             Message::Start => {
-                let event = Event::P2p(p2p::Event::Failed("Nothing happend. We are just testing.".to_string()));
+                let event = Event::StartNetwork;
+                tracing::info!("Sending event from test GUI to the core: {:?}", event);
                 self.router.update(event);
             }
-            Message::Render => {}
         }
     }
 }
@@ -86,7 +140,7 @@ impl Gui_model {
 async fn core_starts() {
     init_log();
 
-    let model = Gui_model::boot();
+    let _model = GuiModel::boot();
     // TODO: assert!(model.router.view().is_some());
 }
 
@@ -96,7 +150,7 @@ async fn core_starts() {
 async fn gui_views_core() {
     init_log();
 
-    let model = Gui_model::boot();
+    let model = GuiModel::boot();
 
     model.view();
 }
@@ -107,41 +161,46 @@ async fn gui_views_core() {
 async fn gui_updates_core() {
     init_log();
 
-    let mut model = Gui_model::boot();
+    let mut model = GuiModel::boot();
 
     // We look at the model before the update
-    model.view();
+    assert!(!model.view().network_started);
 
     model.update(Message::Start);
     // assert!(model.render_rx.try_recv().is_ok());
 
     //We look at the model after update
-    model.view();
+    // assert!(model.view().network_started);
 }
 
 #[tokio::test]
 async fn gui_updates_core_and_renders() {
     init_log();
-    let mut model = Gui_model::boot();
+    let mut model = GuiModel::boot();
 
     model.update(Message::Start);
 
-    let rx = model.render_rx;
+    tracing::info!("Starting to wait for the response....");
 
-    // Симулируем подписку iced: ждём сигнал рендера
-    let mut stream = UnboundedReceiverStream::new(rx);
-    let render_signal = timeout(Duration::from_secs(1), stream.next())
-        .await
-        .expect("render signal should arrive within 1s")
-        .expect("render channel should not be closed");
+    if let Some(rx) = model.render_rx.take() {
+        // Симулируем подписку iced: ждём сигнал рендера
+        let mut stream = UnboundedReceiverStream::new(rx);
+        let signal = timeout(Duration::from_secs(4), stream.next())
+            .await
+            .expect("Timed out waiting for render.");
 
+        assert!(signal.is_some(), "render channel was closed");
+        assert!(model.view().network_started);
+    } else {
+        tracing::error!("There is no channel");
+    };
     // Сигнал пришёл — iced бы вызвал update(Message::Render)
     // model.update(Message::Render);
     // model.view();
 }
 
 fn init_log() {
-    /* let _ = tracing_subscriber::fmt()
-        .with_env_filter("p2p=trace,shared=trace")
-        .try_init(); */
+    let _ = tracing_subscriber::fmt()
+        // .with_env_filter("p2p=trace,shared=trace")
+        .try_init();
 }

@@ -1,73 +1,62 @@
-use std::rc::Weak;
+//! # Networking shell
+//! This is the entrance to the all iroh interaction.
+//!
+//! In this file shell starts a channel between syncronouse shell intarface and the background thread for communication.
+use std::sync::Arc;
 
-use crux_core::{
-    Request, effects::{EffectRouter, ParkedEffectId, ResolveSink},
-};
-use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
-use crate::{
-    
-    iroh_capability::{IrohOperation, IrohOperationDone},
+use crate::iroh_capability::{NetworkRequest, NetworkResolver};
+use tokio::{
+    runtime::Runtime,
+    sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel},
 };
 
-pub struct SyncShell {
-    // core: Arc<Core
-    cmd_tx: UnboundedSender<Request<IrohOperation>>,
-    // router: Weak<EffectRouter<App, Self>>,
+mod worker;
+
+/// Network shell
+pub struct NetworkShell {
+    /// Commands Sender to the background thread
+    cmd_tx: UnboundedSender<NetworkRequest>,
 }
 
-impl SyncShell {
-    pub fn new() -> Self {
-        let (cmd_tx, mut cmd_rx) = unbounded_channel::<Request<IrohOperation>>();
+impl NetworkShell {
+    pub fn new(resolver: Arc<dyn NetworkResolver>) -> Self {
+        // Channel between the shell and the background tasks
+        let (cmd_tx, cmd_rx) = unbounded_channel::<NetworkRequest>();
 
-        std::thread::spawn(move || {
-            // Здесь позже будет инициализация endpoint, gossip и т.д.
-            while let Some(mut cmd) = cmd_rx.blocking_recv() {
-                tracing::info!("Sync shell: Iroh Operation");
-                let _ = cmd.resolve(IrohOperationDone::Connected(
-                    crate::iroh_capability::IrohConnected {
-                        public_key: "".to_string(),
-                    },
-                ));
-                // match cmd {
-                //     IrohCommand::Connect(mut req) => {
-                //         tracing::info!("Worker: Connect {:?}", req.operation);
-                //         // ЗАГЛУШКА
-                //         let _ = req.resolve(IrohConnected {
-                //             public_key: "stub-peer".to_string(),
-                //         });
-                //     }
-                //     IrohCommand::Broadcast(mut req) => {
-                //         tracing::info!("Worker: Broadcast {:?}", req.operation);
-                //         let _ = req.resolve(IrohBroadcasted);
-                //     }
-                // }
-            }
-        });
+        spawn_thread(cmd_rx, resolver);
 
-        Self { cmd_tx ,/* router */}
+        Self { cmd_tx }
     }
 
-    fn send(&self, cmd: Request<IrohOperation>) {
+    fn send(&self, cmd: NetworkRequest) {
         if self.cmd_tx.send(cmd).is_err() {
-            tracing::error!("IrohWorker: воркер недоступен");
+            tracing::error!("NetworkShell: Background worker is not availible.");
         }
     }
 
-    pub fn process_request(&self, request: Request<IrohOperation>) {
+    pub fn process_request(&self, request: NetworkRequest) {
+        tracing::trace!(
+            "Request to process received by the network shell: {:?}",
+            request
+        );
         self.send(request);
     }
 }
 
-/* impl ResolveSink<IrohOperation> for SyncShell {
-    fn resolve_request(
-        &self,
-        request: &mut Request<IrohOperation>,
-        output: IrohOperationDone,
-    ) -> Result<(), crux_core::ResolveError> {
-        request.resolve(output)
-    }
-} */
+fn spawn_thread(cmd_rx: UnboundedReceiver<NetworkRequest>, resolver: Arc<dyn NetworkResolver>) {
+    std::thread::spawn(move || {
+        let rt = Runtime::new().expect("Unable to create a runtime.");
 
-// pub trait SyncResolver: Send + Sync {
-//     fn resolve(&self, id: ParkedEffectId, output: SyncOutput);
-// }
+        rt.block_on(go(cmd_rx, resolver));
+    });
+}
+
+async fn go(mut cmd_rx: UnboundedReceiver<NetworkRequest>, resolver: Arc<dyn NetworkResolver>) {
+    let mut worker = worker::Worker::new(resolver).await;
+    // Commands receiving loop
+    while let Some(cmd) = cmd_rx.recv().await {
+        tracing::trace!("Network command received: {:?}", cmd);
+
+        worker.handle_command(cmd).await;
+    }
+}

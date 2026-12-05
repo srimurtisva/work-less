@@ -6,7 +6,7 @@ use clap::{Parser, ValueEnum};
 use crux_core::type_generation::facet::{Config, TypeRegistry};
 use log::info;
 
-use shared::App;
+use shared::WorkLessCore;
 
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, ValueEnum)]
 enum Language {
@@ -29,7 +29,7 @@ fn main() -> Result<()> {
     pretty_env_logger::init();
     let args = Args::parse();
 
-    let typegen_app = TypeRegistry::new().register_app::<App>()?.build()?;
+    let typegen_app = TypeRegistry::new().register_app::<WorkLessCore>()?.build()?;
 
     let name = match args.language {
         Language::Swift => "App",

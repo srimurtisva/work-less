@@ -1,5 +1,3 @@
-mod iroh_routes;
-
 use crux_core::{
     App, command::CommandOutput,
 };
@@ -40,7 +38,7 @@ fn init_logs() {
 }
 
 pub struct DesktopApp {
-    app: shared::App,
+    app: shared::WorkLessCore,
     model: shared::Model,
     view: ViewModel,
     input_text: String,
@@ -48,7 +46,7 @@ pub struct DesktopApp {
 
 impl DesktopApp {
     pub fn boot() -> (Self, Task<Message>) {
-        let app = shared::App::default();
+        let app = shared::WorkLessCore::default();
         let mut model = shared::Model::default();
         let start_command = app.update(Event::P2p(p2p::Event::Start), &mut model);
         let p2p_task = Task::stream(start_command.filter_map(|output| async move {
@@ -156,7 +154,6 @@ impl DesktopApp {
             }
             Message::Render => {
                 self.view = self.app.view(&self.model);
-                let mut v: Vec<u8> = Vec::new();
                 Task::none()
             }
             Message::Copy => iced::clipboard::write(self.view.p2p.ticket.clone()),
